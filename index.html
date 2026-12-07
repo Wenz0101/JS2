@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101412">
+  <meta name="description" content="JS2 is an adaptive scheduler for language model serving, with dynamic speculative decoding and request scheduling.">
+  <title>JS2 — Adaptive LLM Serving</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101412;
+      --panel: #171e1a;
+      --line: rgba(220, 237, 222, .12);
+      --text: #f1f5ef;
+      --muted: #a4b1a6;
+      --mint: #b7f36a;
+      --mint-dark: #18240c;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 76% 12%, rgba(107, 157, 74, .17), transparent 32rem),
+        radial-gradient(ellipse at 12% 55%, rgba(55, 103, 80, .12), transparent 30rem),
+        var(--bg);
+      font-family: var(--sans);
+      line-height: 1.6;
+    }
+    a { color: inherit; }
+    .wrap { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+    header { height: 82px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; font-weight: 750; letter-spacing: -.04em; }
+    .mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 10px; color: #12170e; background: var(--mint); font: 800 15px var(--mono); }
+    nav { display: flex; align-items: center; gap: 28px; color: var(--muted); font-size: 13px; }
+    nav a { text-decoration: none; }
+    nav a:hover, .text-link:hover { color: var(--mint); }
+    .nav-cta { color: var(--text); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; }
+    main { overflow: hidden; }
+    .hero { position: relative; padding: 104px 0 100px; }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 74px; align-items: center; }
+    .eyebrow { display: flex; gap: 10px; align-items: center; margin: 0 0 22px; color: var(--mint); font: 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 24px; height: 1px; background: var(--mint); }
+    h1 { max-width: 700px; margin: 0; font-size: clamp(48px, 6.7vw, 82px); line-height: .99; letter-spacing: -.075em; font-weight: 650; }
+    h1 span { color: var(--mint); }
+    .intro { max-width: 550px; margin: 26px 0 0; color: var(--muted); font-size: 17px; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 34px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 0 17px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 650; transition: transform .2s ease, background .2s ease; }
+    .button:hover { transform: translateY(-2px); }
+    .button-primary { color: #15200d; background: var(--mint); }
+    .button-primary:hover { background: #cbff89; }
+    .button-secondary { border: 1px solid var(--line); background: rgba(255,255,255,.025); }
+    .arrow { font-size: 17px; line-height: 0; }
+    .visual { position: relative; min-height: 360px; display: grid; place-items: center; }
+    .orbit { position: absolute; width: min(100%, 360px); aspect-ratio: 1; border: 1px solid rgba(183,243,106,.16); border-radius: 50%; }
+    .orbit::before, .orbit::after { content: ""; position: absolute; inset: 32px; border: 1px solid rgba(183,243,106,.13); border-radius: 50%; }
+    .orbit::after { inset: 72px; border-color: rgba(183,243,106,.2); }
+    .node { position: absolute; z-index: 1; display: grid; place-items: center; width: 56px; height: 56px; border: 1px solid rgba(183,243,106,.3); border-radius: 16px; color: var(--mint); background: #19221a; box-shadow: 0 10px 36px rgba(0,0,0,.3); font: 12px var(--mono); }
+    .node.n1 { top: 9%; left: 25%; }.node.n2 { top: 25%; right: 4%; }.node.n3 { bottom: 8%; right: 25%; }.node.n4 { bottom: 25%; left: 3%; }
+    .core { position: relative; z-index: 2; display: grid; place-items: center; width: 124px; height: 124px; border: 1px solid rgba(183,243,106,.65); border-radius: 32px; color: #12170e; background: linear-gradient(145deg, #d2ffa1, #8dc74b); box-shadow: 0 0 70px rgba(155,220,99,.22); font: 800 29px var(--mono); letter-spacing: -.1em; }
+    .section { padding: 82px 0; border-top: 1px solid var(--line); }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 34px; }
+    .section h2 { margin: 0; font-size: clamp(29px, 4vw, 44px); line-height: 1.12; letter-spacing: -.055em; font-weight: 620; }
+    .section-head p { max-width: 380px; margin: 0; color: var(--muted); font-size: 14px; }
+    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .feature { min-height: 214px; padding: 23px; border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(145deg, rgba(255,255,255,.035), rgba(255,255,255,.012)); }
+    .feature-no { color: var(--mint); font: 11px var(--mono); }
+    .feature h3 { margin: 32px 0 8px; font-size: 17px; font-weight: 620; letter-spacing: -.025em; }
+    .feature p { margin: 0; color: var(--muted); font-size: 13px; }
+    .repo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 30px; }
+    .repo { display: flex; flex-direction: column; padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); text-decoration: none; transition: border-color .2s ease, transform .2s ease; }
+    .repo:hover { transform: translateY(-3px); border-color: rgba(183,243,106,.45); }
+    .repo-tag { align-self: flex-start; padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--mint); font: 10px var(--mono); }
+    .repo h3 { margin: 22px 0 8px; font-size: 20px; letter-spacing: -.035em; }
+    .repo p { flex: 1; margin: 0 0 20px; color: var(--muted); font-size: 13px; }
+    .text-link { color: var(--mint); font-size: 12px; font-weight: 650; text-decoration: none; }
+    .install { display: grid; grid-template-columns: .8fr 1.2fr; gap: 42px; align-items: center; padding: 30px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(125deg, rgba(183,243,106,.08), rgba(255,255,255,.015) 50%); }
+    .install h2 { margin-bottom: 14px; }
+    .install p { margin: 0; color: var(--muted); font-size: 14px; }
+    pre { overflow-x: auto; margin: 0; padding: 22px; border: 1px solid var(--line); border-radius: 9px; color: #d8e5d7; background: #0c100e; font: 12px/1.9 var(--mono); }
+    pre .comment { color: #758579; } pre .cmd { color: var(--mint); }
+    footer { display: flex; justify-content: space-between; gap: 18px; padding: 25px 0 34px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+    footer a { color: var(--muted); text-decoration: none; }
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 36px, 560px); }
+      header { height: 70px; } nav { gap: 14px; } nav a:not(.nav-cta) { display: none; }
+      .hero { padding: 72px 0 58px; }.hero-grid { grid-template-columns: 1fr; gap: 25px; }.visual { min-height: 290px; }.orbit { width: 270px; }.core { width: 104px; height: 104px; border-radius: 27px; }
+      .section { padding: 60px 0; }.section-head { align-items: start; flex-direction: column; }.feature-grid { grid-template-columns: 1fr; }.feature { min-height: 175px; }.feature h3 { margin-top: 24px; }.repo-grid { grid-template-columns: 1fr; }.install { grid-template-columns: 1fr; gap: 23px; padding: 22px; }
+      footer { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#top" aria-label="JS2 home"><span class="mark">J2</span><span>JS2</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#scheduler">Scheduler</a>
+        <a href="#backends">Backends</a>
+        <a href="#quickstart">Quick start</a>
+        <a class="nav-cta" href="https://github.com/Wenz0101/JS2">View on GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Adaptive inference scheduling</p>
+            <h1>Make every<br>token <span>count.</span></h1>
+            <p class="intro">JS2 is an inference proxy and scheduler that tracks program state, routes requests, and adapts speculative decoding to the workload.</p>
+            <div class="actions">
+              <a class="button button-primary" href="#quickstart">Get started <span class="arrow" aria-hidden="true">↘</span></a>
+              <a class="button button-secondary" href="https://github.com/Wenz0101/JS2">Explore the repository <span class="arrow" aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+          <div class="visual" aria-hidden="true">
+            <div class="orbit"></div>
+            <span class="node n1">LOAD</span><span class="node n2">ROUTE</span>
+            <span class="node n3">SD</span><span class="node n4">STATE</span>
+            <div class="core">JS2</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="scheduler">
+        <div class="section-head">
+          <div><p class="eyebrow">The scheduler</p><h2>One proxy.<br>Workload-aware decisions.</h2></div>
+          <p>JS2 sits between clients and inference backends. It observes active work and can switch speculative decoding as demand changes.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature"><span class="feature-no">01 / STATE</span><h3>Program-aware routing</h3><p>Tracks program state across requests and coordinates scheduling through an OpenAI-compatible proxy.</p></article>
+          <article class="feature"><span class="feature-no">02 / CAPACITY</span><h3>Load-sensitive scheduling</h3><p>Uses backend metrics and scheduling policies to make decisions with the running workload in view.</p></article>
+          <article class="feature"><span class="feature-no">03 / SPECULATIVE DECODING</span><h3>Dynamic SD switching</h3><p>Enables or disables speculative decoding as projected batch load crosses a configurable threshold.</p></article>
+        </div>
+      </section>
+
+      <section class="section" id="backends">
+        <div class="section-head">
+          <div><p class="eyebrow">Inference backends</p><h2>Choose your engine.</h2></div>
+          <p>Backend integrations are maintained in their own repositories. Follow each project for setup and runtime switching instructions.</p>
+        </div>
+        <div class="repo-grid">
+          <a class="repo" href="https://github.com/Wenz0101/vllm-sd-switching">
+            <span class="repo-tag">BACKEND / 01</span><h3>vLLM SD Switching</h3>
+            <p>vLLM with iteration-level speculative decoding switching support.</p>
+            <span class="text-link">Open repository ↗</span>
+          </a>
+          <a class="repo" href="https://github.com/Wenz0101/sglang-sd-switching">
+            <span class="repo-tag">BACKEND / 02</span><h3>SGLang SD Switching</h3>
+            <p>SGLang with runtime speculative decoding and non-SD switching support.</p>
+            <span class="text-link">Open repository ↗</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="section" id="quickstart">
+        <div class="install">
+          <div><p class="eyebrow">Quick start</p><h2>Run the scheduler.</h2><p>Install the scheduler package, start an SD-capable backend, then point JS2 to its endpoint.</p></div>
+          <pre><span class="comment"># Install JS2</span>
+<span class="cmd">python -m pip install -e ./scheduler</span>
+
+<span class="comment"># Start the proxy with dynamic SD</span>
+<span class="cmd">js2 --backends http://127.0.0.1:8001 \
+  --backend-type vllm --dynamic-sd</span></pre>
+        </div>
+      </section>
+    </main>
+
+    <footer><span>JS2 · Adaptive LLM serving</span><span>Scheduler source on <a href="https://github.com/Wenz0101/JS2">GitHub ↗</a></span></footer>
+  </div>
+</body>
+</html>

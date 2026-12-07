@@ -1,4 +1,0 @@
-sample_index: 6
-task_id: 19
-
-Write a function to find whether a given array of integers contains any duplicate element.

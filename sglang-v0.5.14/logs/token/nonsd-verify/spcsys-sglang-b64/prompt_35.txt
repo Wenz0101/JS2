@@ -1,4 +1,0 @@
-sample_index: 35
-task_id: 88
-
-Write a function to get the frequency of all the elements in a list, returned as a dictionary.
