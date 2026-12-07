@@ -36,7 +36,7 @@ js2 \
   --sd-switch-threshold 64
 ```
 
-Set `--backend-type sglang` when using SGLang. Multiple backend URLs can be passed as a comma-separated list to `--backends`.
+Set `--backend-type sglang` when using SGLang.
 
 Send OpenAI-compatible requests to the JS2 proxy. For example:
 
