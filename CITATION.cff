@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+message: "If you use JS2, please cite the paper below."
+title: "JS2"
+type: software
+authors:
+  - family-names: Wen
+    given-names: Zijian
+  - family-names: Chen
+    given-names: Liangkun
+  - family-names: Cao
+    given-names: Jiamin
+  - family-names: Zhai
+    given-names: Ennan
+  - family-names: Huang
+    given-names: Songjun
+  - family-names: Chen
+    given-names: Xu
+  - family-names: Zhang
+    given-names: Xiaoxi
+version: "0.1.0"
+repository-code: "https://github.com/Wenz0101/JS2"
+preferred-citation:
+  type: generic
+  title: "JS²: Joint Scheduling and Speculative Decoding for Efficient Agentic LLM Inference"
+  authors:
+    - family-names: Wen
+      given-names: Zijian
+    - family-names: Chen
+      given-names: Liangkun
+    - family-names: Cao
+      given-names: Jiamin
+    - family-names: Zhai
+      given-names: Ennan
+    - family-names: Huang
+      given-names: Songjun
+    - family-names: Chen
+      given-names: Xu
+    - family-names: Zhang
+      given-names: Xiaoxi
+  year: 2026
+  journal: "arXiv"
+  identifiers:
+    - type: arxiv
+      value: "2611.38629"
+  url: "https://arxiv.org/abs/2611.38629"
