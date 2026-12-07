@@ -2,6 +2,16 @@
 
 **An adaptive scheduler for language model serving.** JS2 proxies OpenAI-compatible requests, tracks program state, and can adjust speculative decoding (SD) as backend load changes.
 
+JS2 jointly schedules agent tasks using their estimated remaining steps and adapts speculative decoding to serving load. This coordination addresses both queueing and decoding bottlenecks in agentic LLM inference.
+
+> Zijian Wen et al., “JS²: Joint Scheduling and Speculative Decoding for Efficient Agentic LLM Inference,” arXiv:2611.38629, 2026. [arXiv:2611.38629](https://arxiv.org/abs/2611.38629).
+
+### System overview
+
+![Figure 1: JS2 system overview, combining remaining-step-aware agent scheduling with load-adaptive speculative decoding.](docs/system-overview.png)
+
+[Open the figure as a PDF](docs/system-overview.pdf).
+
 This repository contains the JS2 scheduler. The modified inference engines are maintained separately:
 
 - [vLLM SD Switching](https://github.com/Wenz0101/vllm-sd-switching)
