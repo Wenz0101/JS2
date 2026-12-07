@@ -6,11 +6,11 @@ JS2 jointly schedules agent tasks using their estimated remaining steps and adap
 
 > Zijian Wen et al., “JS²: Joint Scheduling and Speculative Decoding for Efficient Agentic LLM Inference,” arXiv:2611.38629, 2026. [arXiv:2611.38629](https://arxiv.org/abs/2611.38629).
 
-### System overview
+![Figure 1](docs/system-overview.png)
 
-![Figure 1: JS2 system overview, combining remaining-step-aware agent scheduling with load-adaptive speculative decoding.](docs/system-overview.png)
+*Figure 1: System overview of JS², combining remaining-step-aware agent scheduling with load-adaptive speculative decoding.*
 
-[Open the figure as a PDF](docs/system-overview.pdf).
+[Open the figure as a PDF](https://github.com/Wenz0101/JS2/blob/main/docs/system-overview.pdf).
 
 This repository contains the JS2 scheduler. The modified inference engines are maintained separately:
 
