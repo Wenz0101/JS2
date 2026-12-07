@@ -8,7 +8,7 @@ JS2 jointly schedules agent tasks using their estimated remaining steps and adap
 
 ![Figure 1](docs/system-overview.png)
 
-*Figure 1: System overview of JS².*
+<p align="center"><em>Figure 1: System overview of JS².</em></p>
 
 This repository contains the JS2 scheduler. The modified inference engines are maintained separately:
 
