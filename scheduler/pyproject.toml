@@ -3,9 +3,9 @@ requires = ["setuptools>=64", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "JS2"
+name = "ThunderAgent"
 version = "0.1.0"
-description = "JS2 inference proxy and adaptive scheduler with program state tracking"
+description = "agentic scheduler with program state tracking"
 requires-python = ">=3.10"
 dependencies = [
     "fastapi",
@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [project.scripts]
-js2 = "JS2.__main__:main"
+thunderagent = "ThunderAgent.__main__:main"
 
 [tool.setuptools.packages.find]
-include = ["JS2*"]
+include = ["ThunderAgent*"]

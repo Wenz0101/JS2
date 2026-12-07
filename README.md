@@ -50,6 +50,9 @@ With `--dynamic-sd` enabled, JS2 disables SD when the projected next running bat
 ## Repository layout
 
 - `scheduler/` — JS2 proxy, program state tracking, backend metrics, and request scheduling.
+- `traces/` — agent execution traces collected by us, with the input and output recorded for every step.
 - `index.html` — a standalone website introducing JS2 and linking to the backend projects.
+
+The traces show agent runs step by step, including what went into each step and what it produced.
 
 Open `index.html` in a browser to view the site. It can also be served as a static website through GitHub Pages.

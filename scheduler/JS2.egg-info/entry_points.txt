@@ -1,2 +1,0 @@
-[console_scripts]
-js2 = JS2.__main__:main
