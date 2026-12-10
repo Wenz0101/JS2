@@ -34,6 +34,8 @@
     h1 { max-width: 960px; margin: 0 auto; color: var(--ink); font-size: clamp(28px, 3.2vw, 36px); font-weight: 700; line-height: 1.2; letter-spacing: -.035em; }
     .authors { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 18px; row-gap: 2px; max-width: 940px; margin: 12px auto 4px; color: var(--accent); font-size: 16px; line-height: 1.5; }
     .authors sup { margin-left: 2px; font-size: 11px; }
+    .authors a { text-decoration: none; }
+    .authors a:hover { text-decoration: underline; }
     .affiliations { margin: 0; font-size: 14px; color: var(--muted); }
     .affiliations span { display: inline-block; margin-inline: 10px; }
     .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 12px; }
@@ -131,9 +133,9 @@
       <p class="wordmark" aria-label="JS squared">JS<sup>2</sup></p>
       <h1>Joint Scheduling and Speculative Decoding<br>for Efficient Agentic LLM Inference</h1>
       <div class="authors" aria-label="Paper authors">
-        <span>Zijian Wen<sup>1</sup></span><span>Liangkun Chen<sup>1</sup></span><span>Jiamin Cao<sup>2</sup></span><span>Ennan Zhai<sup>2</sup></span><span>Songjun Huang<sup>1</sup></span><span>Xu Chen<sup>1</sup></span><span>Xiaoxi Zhang<sup>1</sup></span>
+        <span><a href="https://wenz0101.github.io/" target="_blank" rel="noopener noreferrer">Zijian Wen</a><sup>1</sup></span><span>Liangkun Chen<sup>1</sup></span><span>Jiamin Cao<sup>2</sup></span><span>Ennan Zhai<sup>2</sup></span><span>Songjun Huang<sup>1</sup></span><span>Xu Chen<sup>1</sup></span><span><a href="https://0xxz.github.io/" target="_blank" rel="noopener noreferrer">Xiaoxi Zhang</a><sup>1,†</sup></span>
       </div>
-      <p class="affiliations"><span><sup>1</sup> Sun Yat-sen University</span><span><sup>2</sup> Alibaba Group</span></p>
+      <p class="affiliations"><span><sup>1</sup> Sun Yat-sen University</span><span><sup>2</sup> Alibaba Group</span><span>† Corresponding author</span></p>
       <div class="actions">
         <a class="button" href="https://arxiv.org/abs/2611.38629v2" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v15H5V2h1zm7 2H7v16h10V8h-4V4zm2 .8V6h1.2L15 4.8zM9 11h6v2H9v-2zm0 4h6v2H9v-2z"/></svg>arXiv
