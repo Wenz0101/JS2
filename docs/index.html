@@ -3,190 +3,286 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101412">
-  <meta name="description" content="JS2 is an adaptive scheduler for language model serving, with dynamic speculative decoding and request scheduling.">
-  <title>JS2 — Adaptive LLM Serving</title>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="JS² jointly optimizes agent scheduling and speculative decoding for efficient agentic LLM inference. Explore the system, end-to-end results, and ablation study.">
+  <meta property="og:title" content="JS²: Joint Scheduling and Speculative Decoding">
+  <meta property="og:description" content="Efficient agentic LLM inference through remaining-step-aware scheduling and load-adaptive speculative decoding.">
+  <meta property="og:type" content="website">
+  <title>JS² | Joint Scheduling and Speculative Decoding</title>
   <style>
-    :root {
-      color-scheme: dark;
-      --bg: #101412;
-      --panel: #171e1a;
-      --line: rgba(220, 237, 222, .12);
-      --text: #f1f5ef;
-      --muted: #a4b1a6;
-      --mint: #b7f36a;
-      --mint-dark: #18240c;
-      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
+    :root { color-scheme: light; --ink: #202d40; --body: #445064; --muted: #657185; --accent: #1769aa; --line: #e2e7ee; --soft: #f6f8fb; --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      color: var(--text);
-      background:
-        radial-gradient(ellipse at 76% 12%, rgba(107, 157, 74, .17), transparent 32rem),
-        radial-gradient(ellipse at 12% 55%, rgba(55, 103, 80, .12), transparent 30rem),
-        var(--bg);
-      font-family: var(--sans);
-      line-height: 1.6;
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body { margin: 0; background: #fff; color: var(--body); font: 17px/1.75 var(--sans); }
+    a { color: var(--accent); text-underline-offset: 4px; }
+    a:hover { text-decoration: underline; }
+    button { font: inherit; cursor: pointer; }
+    a:focus-visible, button:focus-visible { outline: 3px solid #2580c7; outline-offset: 5px; }
+    .skip-link { position: fixed; top: -100px; left: 20px; z-index: 20; padding: 8px 16px; background: #fff; }
+    .skip-link:focus { top: 12px; }
+    .container { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+    .prose { max-width: 850px; margin-inline: auto; }
+    .site-header { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.96); border-bottom: 1px solid var(--line); }
+    .header-inner { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { color: var(--ink); font-size: 23px; font-weight: 800; text-decoration: none; letter-spacing: -.04em; }
+    .brand sup { color: var(--accent); }
+    nav { display: flex; gap: 26px; font-size: 14px; }
+    nav a { color: var(--body); text-decoration: none; }
+    .hero { text-align: center; padding: 68px 0 44px; }
+    .wordmark { margin: 0 0 15px; font-size: 78px; line-height: 1; font-weight: 800; letter-spacing: -.065em; color: var(--ink); }
+    .wordmark sup { color: var(--accent); font-size: .58em; }
+    h1 { max-width: 960px; margin: 0 auto; color: var(--ink); font-size: clamp(28px, 3.7vw, 44px); font-weight: 700; line-height: 1.22; letter-spacing: -.035em; }
+    .authors { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 20px; row-gap: 2px; max-width: 940px; margin: 27px auto 9px; color: var(--accent); font-size: 18px; }
+    .authors sup { margin-left: 2px; font-size: 11px; }
+    .affiliations { margin: 0; font-size: 16px; color: var(--muted); }
+    .affiliations span { display: inline-block; margin-inline: 10px; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 26px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; padding: 9px 21px; border: 1px solid var(--ink); border-radius: 999px; background: var(--ink); color: #fff; text-decoration: none; font-size: 16px; font-weight: 600; line-height: 1.4; }
+    .button:hover { background: #35455d; text-decoration: none; }
+    .button svg { width: 18px; height: 18px; fill: currentColor; }
+    .hero-summary { margin: 30px auto 0; max-width: 780px; font-size: 19px; line-height: 1.65; }
+    .hero-summary strong { color: var(--ink); }
+    section { padding: 48px 0; }
+    h2 { margin: 0 0 24px; color: var(--ink); font-size: clamp(27px, 3vw, 34px); line-height: 1.25; text-align: center; letter-spacing: -.03em; }
+    h3 { margin: 0 0 12px; color: var(--ink); font-size: 23px; line-height: 1.4; letter-spacing: -.02em; }
+    p { margin: 0 0 18px; }
+    .tinted { background: var(--soft); border-block: 1px solid #edf0f4; }
+    .section-intro { max-width: 830px; margin: 0 auto 30px; text-align: center; }
+    figure { margin: 28px 0 0; }
+    .figure-link { display: block; border-radius: 6px; background: #fff; cursor: zoom-in; }
+    .figure-link img { display: block; width: 100%; height: auto; border-radius: 6px; }
+    figcaption { max-width: 900px; margin: 17px auto 0; text-align: center; color: var(--muted); font-size: 15px; line-height: 1.65; }
+    .figure-hint { display: block; margin-top: 5px; font-size: 14px; }
+    .overview { padding-top: 12px; }
+    .overview figure { margin-top: 0; }
+    .ideas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-top: 34px; }
+    .idea { padding-top: 18px; border-top: 3px solid #b9d5ec; }
+    .idea h3 { font-size: 19px; }
+    .idea p { margin: 0; font-size: 16px; line-height: 1.65; }
+    .result-block + .result-block { margin-top: 54px; padding-top: 40px; border-top: 1px solid var(--line); }
+    .result-block > p { max-width: 850px; }
+    .metrics-figure { max-width: 850px; margin-inline: auto; }
+    .ablation-figure { max-width: 760px; margin-inline: auto; }
+    .finding { max-width: 850px; margin: 28px auto 0; padding: 16px 22px; border-left: 3px solid var(--accent); background: #edf4fa; color: var(--ink); font-size: 17px; }
+    .resources { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-top: 30px; }
+    .resource { padding: 25px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    .resource h3 { font-size: 20px; }
+    .resource p { font-size: 16px; margin-bottom: 12px; }
+    .traces-note { margin-top: 28px; }
+    .traces-note p { margin-bottom: 0; }
+    pre { margin: 20px 0 0; padding: 23px; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); color: #30425b; font: 14px/1.8 ui-monospace, "SFMono-Regular", Consolas, monospace; text-align: left; }
+    code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+    .citation-head { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+    .citation-head h2 { text-align: left; margin-bottom: 0; }
+    .copy-button { display: none; min-height: 40px; padding: 6px 15px; border: 1px solid #cbd4df; border-radius: 6px; color: var(--body); background: #fff; font-size: 14px; }
+    .copy-button:hover { background: var(--soft); }
+    .copy-status { min-height: 24px; margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+    footer { padding: 28px 0; border-top: 1px solid var(--line); color: var(--muted); text-align: center; font-size: 14px; }
+    footer p { margin: 0; }
+    dialog { width: min(1500px, 96vw); max-width: 96vw; max-height: 94vh; padding: 18px; border: 0; border-radius: 10px; color: var(--body); background: #fff; box-shadow: 0 24px 90px #0005; }
+    dialog::backdrop { background: rgba(14,23,38,.78); }
+    .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0 0 12px; }
+    .dialog-head p { margin: 0; color: var(--ink); font-weight: 600; }
+    .close-button { min-width: 44px; min-height: 40px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); font-size: 15px; }
+    .zoom-scroll { overflow: auto; max-height: 77vh; }
+    .zoom-scroll img { display: block; width: 100%; height: auto; }
+    .zoom-help { margin: 10px 0 0; font-size: 14px; }
+    body:has(dialog[open]) { overflow: hidden; }
+    @media (max-width: 720px) {
+      .container { width: calc(100% - 32px); }
+      .header-inner { gap: 16px; min-height: 60px; }
+      nav { gap: 15px; font-size: 13px; overflow-x: auto; white-space: nowrap; }
+      nav a:last-child { display: none; }
+      .hero { padding: 45px 0 36px; }
+      .wordmark { font-size: 64px; }
+      .authors { gap: 3px 14px; font-size: 16px; margin-top: 22px; }
+      .affiliations { font-size: 14px; }
+      .hero-summary { font-size: 17px; }
+      section { padding: 36px 0; }
+      .overview { padding-top: 0; }
+      .ideas, .resources { grid-template-columns: 1fr; gap: 20px; }
+      .result-block h3 { font-size: 21px; }
+      figcaption { font-size: 14px; }
+      .finding { padding: 15px 18px; font-size: 16px; }
+      pre { padding: 17px; font-size: 13px; }
+      .zoom-scroll img { min-width: 900px; }
+      .zoom-help { font-size: 13px; }
     }
-    a { color: inherit; }
-    .wrap { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
-    header { height: 82px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
-    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; font-weight: 750; letter-spacing: -.04em; }
-    .mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 10px; color: #12170e; background: var(--mint); font: 800 15px var(--mono); }
-    nav { display: flex; align-items: center; gap: 28px; color: var(--muted); font-size: 13px; }
-    nav a { text-decoration: none; }
-    nav a:hover, .text-link:hover { color: var(--mint); }
-    .nav-cta { color: var(--text); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; }
-    main { overflow: hidden; }
-    .hero { position: relative; padding: 104px 0 100px; }
-    .hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 74px; align-items: center; }
-    .eyebrow { display: flex; gap: 10px; align-items: center; margin: 0 0 22px; color: var(--mint); font: 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
-    .eyebrow::before { content: ""; width: 24px; height: 1px; background: var(--mint); }
-    h1 { max-width: 700px; margin: 0; font-size: clamp(48px, 6.7vw, 82px); line-height: .99; letter-spacing: -.075em; font-weight: 650; }
-    h1 span { color: var(--mint); }
-    .intro { max-width: 550px; margin: 26px 0 0; color: var(--muted); font-size: 17px; }
-    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 34px; }
-    .button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 0 17px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 650; transition: transform .2s ease, background .2s ease; }
-    .button:hover { transform: translateY(-2px); }
-    .button-primary { color: #15200d; background: var(--mint); }
-    .button-primary:hover { background: #cbff89; }
-    .button-secondary { border: 1px solid var(--line); background: rgba(255,255,255,.025); }
-    .arrow { font-size: 17px; line-height: 0; }
-    .visual { position: relative; min-height: 360px; display: grid; place-items: center; }
-    .orbit { position: absolute; width: min(100%, 360px); aspect-ratio: 1; border: 1px solid rgba(183,243,106,.16); border-radius: 50%; }
-    .orbit::before, .orbit::after { content: ""; position: absolute; inset: 32px; border: 1px solid rgba(183,243,106,.13); border-radius: 50%; }
-    .orbit::after { inset: 72px; border-color: rgba(183,243,106,.2); }
-    .node { position: absolute; z-index: 1; display: grid; place-items: center; width: 56px; height: 56px; border: 1px solid rgba(183,243,106,.3); border-radius: 16px; color: var(--mint); background: #19221a; box-shadow: 0 10px 36px rgba(0,0,0,.3); font: 12px var(--mono); }
-    .node.n1 { top: 9%; left: 25%; }.node.n2 { top: 25%; right: 4%; }.node.n3 { bottom: 8%; right: 25%; }.node.n4 { bottom: 25%; left: 3%; }
-    .core { position: relative; z-index: 2; display: grid; place-items: center; width: 124px; height: 124px; border: 1px solid rgba(183,243,106,.65); border-radius: 32px; color: #12170e; background: linear-gradient(145deg, #d2ffa1, #8dc74b); box-shadow: 0 0 70px rgba(155,220,99,.22); font: 800 29px var(--mono); letter-spacing: -.1em; }
-    .section { padding: 82px 0; border-top: 1px solid var(--line); }
-    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 34px; }
-    .section h2 { margin: 0; font-size: clamp(29px, 4vw, 44px); line-height: 1.12; letter-spacing: -.055em; font-weight: 620; }
-    .section-head p { max-width: 380px; margin: 0; color: var(--muted); font-size: 14px; }
-    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    .feature { min-height: 214px; padding: 23px; border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(145deg, rgba(255,255,255,.035), rgba(255,255,255,.012)); }
-    .feature-no { color: var(--mint); font: 11px var(--mono); }
-    .feature h3 { margin: 32px 0 8px; font-size: 17px; font-weight: 620; letter-spacing: -.025em; }
-    .feature p { margin: 0; color: var(--muted); font-size: 13px; }
-    .repo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 30px; }
-    .repo { display: flex; flex-direction: column; padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); text-decoration: none; transition: border-color .2s ease, transform .2s ease; }
-    .repo:hover { transform: translateY(-3px); border-color: rgba(183,243,106,.45); }
-    .repo-tag { align-self: flex-start; padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--mint); font: 10px var(--mono); }
-    .repo h3 { margin: 22px 0 8px; font-size: 20px; letter-spacing: -.035em; }
-    .repo p { flex: 1; margin: 0 0 20px; color: var(--muted); font-size: 13px; }
-    .text-link { color: var(--mint); font-size: 12px; font-weight: 650; text-decoration: none; }
-    .install { display: grid; grid-template-columns: .8fr 1.2fr; gap: 42px; align-items: center; padding: 30px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(125deg, rgba(183,243,106,.08), rgba(255,255,255,.015) 50%); }
-    .install h2 { margin-bottom: 14px; }
-    .install p { margin: 0; color: var(--muted); font-size: 14px; }
-    pre { overflow-x: auto; margin: 0; padding: 22px; border: 1px solid var(--line); border-radius: 9px; color: #d8e5d7; background: #0c100e; font: 12px/1.9 var(--mono); }
-    pre .comment { color: #758579; } pre .cmd { color: var(--mint); }
-    footer { display: flex; justify-content: space-between; gap: 18px; padding: 25px 0 34px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
-    footer a { color: var(--muted); text-decoration: none; }
-    @media (max-width: 760px) {
-      .wrap { width: min(100% - 36px, 560px); }
-      header { height: 70px; } nav { gap: 14px; } nav a:not(.nav-cta) { display: none; }
-      .hero { padding: 72px 0 58px; }.hero-grid { grid-template-columns: 1fr; gap: 25px; }.visual { min-height: 290px; }.orbit { width: 270px; }.core { width: 104px; height: 104px; border-radius: 27px; }
-      .section { padding: 60px 0; }.section-head { align-items: start; flex-direction: column; }.feature-grid { grid-template-columns: 1fr; }.feature { min-height: 175px; }.feature h3 { margin-top: 24px; }.repo-grid { grid-template-columns: 1fr; }.install { grid-template-columns: 1fr; gap: 23px; padding: 22px; }
-      footer { flex-direction: column; }
-    }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <a class="brand" href="#top" aria-label="JS2 home"><span class="mark">J2</span><span>JS2</span></a>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner container">
+      <a class="brand" href="#top" aria-label="JS2 home">JS<sup>2</sup></a>
       <nav aria-label="Main navigation">
-        <a href="#scheduler">Scheduler</a>
-        <a href="#backends">Backends</a>
-        <a href="#traces">Traces</a>
-        <a href="#quickstart">Quick start</a>
-        <a class="nav-cta" href="https://github.com/Wenz0101/JS2">View on GitHub <span aria-hidden="true">↗</span></a>
+        <a href="#overview">Overview</a><a href="#results">Results</a><a href="#ablation">Ablation</a><a href="#code">Code</a><a href="#citation">Citation</a>
       </nav>
-    </header>
-
-    <main id="top">
-      <section class="hero">
-        <div class="hero-grid">
-          <div>
-            <p class="eyebrow">Adaptive inference scheduling</p>
-            <h1>Make every<br>token <span>count.</span></h1>
-            <p class="intro">JS2 is an inference proxy and scheduler that tracks program state, routes requests, and adapts speculative decoding to the workload.</p>
-            <div class="actions">
-              <a class="button button-primary" href="#quickstart">Get started <span class="arrow" aria-hidden="true">↘</span></a>
-              <a class="button button-secondary" href="https://github.com/Wenz0101/JS2">Explore the repository <span class="arrow" aria-hidden="true">↗</span></a>
-            </div>
-          </div>
-          <div class="visual" aria-hidden="true">
-            <div class="orbit"></div>
-            <span class="node n1">LOAD</span><span class="node n2">ROUTE</span>
-            <span class="node n3">SD</span><span class="node n4">STATE</span>
-            <div class="core">JS2</div>
-          </div>
+    </div>
+  </header>
+  <main id="main">
+    <div class="hero container" id="top">
+      <p class="wordmark" aria-label="JS squared">JS<sup>2</sup></p>
+      <h1>Joint Scheduling and Speculative Decoding<br>for Efficient Agentic LLM Inference</h1>
+      <div class="authors" aria-label="Paper authors">
+        <span>Zijian Wen<sup>1</sup></span><span>Liangkun Chen<sup>1</sup></span><span>Jiamin Cao<sup>2</sup></span><span>Ennan Zhai<sup>2</sup></span><span>Songjun Huang<sup>1</sup></span><span>Xu Chen<sup>1</sup></span><span>Xiaoxi Zhang<sup>1</sup></span>
+      </div>
+      <p class="affiliations"><span><sup>1</sup> Sun Yat-sen University</span><span><sup>2</sup> Alibaba Group</span></p>
+      <div class="actions">
+        <a class="button" href="https://arxiv.org/abs/2611.38629v2" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v15H5V2h1zm7 2H7v16h10V8h-4V4zm2 .8V6h1.2L15 4.8zM9 11h6v2H9v-2zm0 4h6v2H9v-2z"/></svg>arXiv
+        </a>
+        <a class="button" href="https://github.com/Wenz0101/JS2" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .8a11.4 11.4 0 0 0-3.6 22.2c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.3-1.3-1.6-1.3-1.6-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.4-1.3-5.4-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.2-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.7 1.6.3 2.8.2 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.8 5.4-5.4 5.7.4.4.8 1.1.8 2.1v3.2c0 .3.2.7.8.6A11.4 11.4 0 0 0 12 .8z"/></svg>GitHub
+        </a>
+      </div>
+      <p class="hero-summary"><strong>Schedule agents. Adapt speculation. Reduce completion time.</strong><br>JS<sup>2</sup> coordinates agent scheduling and speculative decoding to accelerate multi-step agent workloads as serving load changes.</p>
+    </div>
+    <section class="overview container" id="overview" aria-label="System overview">
+      <figure>
+        <a class="figure-link" href="system-overview.png" data-zoom data-title="System overview of JS²" aria-label="Enlarge the JS2 system overview">
+          <img src="system-overview.png" width="1529" height="697" alt="JS2 system: agent tasks feed a remaining-step-aware scheduler; an adaptive controller monitors load and switches the inference engine between SD and non-SD execution.">
+        </a>
+        <figcaption>Figure 1: System overview of JS<sup>2</sup>.<span class="figure-hint">Click any figure to enlarge.</span></figcaption>
+      </figure>
+    </section>
+    <section class="tinted" id="introduction">
+      <div class="container">
+        <h2>Efficient inference for multi-step agents</h2>
+        <div class="prose">
+          <p>Agent tasks alternate between LLM requests and tool execution. At low concurrency, decoding latency dominates; at high concurrency, queueing becomes the bottleneck. Speculative decoding helps at low load but can become costly under heavy load.</p>
+          <p>JS<sup>2</sup> gives priority to tasks with fewer estimated remaining steps, reducing queueing and creating more opportunities for speculation. A load-adaptive controller coordinates scheduling with iteration-level switching between native SD and non-SD execution paths.</p>
         </div>
-      </section>
-
-      <section class="section" id="scheduler">
-        <div class="section-head">
-          <div><p class="eyebrow">The scheduler</p><h2>One proxy.<br>Workload-aware decisions.</h2></div>
-          <p>JS2 sits between clients and inference backends. It observes active work and can switch speculative decoding as demand changes.</p>
+        <div class="ideas">
+          <article class="idea"><h3>Estimate remaining steps</h3><p>Combine explicit plans, prompt-derived execution states, and historical agent trajectories to estimate future requests.</p></article>
+          <article class="idea"><h3>Schedule agent tasks</h3><p>Prioritize tasks with fewer remaining steps to shorten high-load periods and reduce job completion time.</p></article>
+          <article class="idea"><h3>Adapt speculative decoding</h3><p>Use offline profiling and estimated serving load to switch between SD and non-SD paths at iteration boundaries.</p></article>
         </div>
-        <div class="feature-grid">
-          <article class="feature"><span class="feature-no">01 / STATE</span><h3>Program-aware routing</h3><p>Tracks program state across requests and coordinates scheduling through an OpenAI-compatible proxy.</p></article>
-          <article class="feature"><span class="feature-no">02 / CAPACITY</span><h3>Load-sensitive scheduling</h3><p>Uses backend metrics and scheduling policies to make decisions with the running workload in view.</p></article>
-          <article class="feature"><span class="feature-no">03 / SPECULATIVE DECODING</span><h3>Dynamic SD switching</h3><p>Enables or disables speculative decoding as projected batch load crosses a configurable threshold.</p></article>
-        </div>
-      </section>
-
-      <section class="section" id="backends">
-        <div class="section-head">
-          <div><p class="eyebrow">Inference backends</p><h2>Choose your engine.</h2></div>
-          <p>Backend integrations are maintained in their own repositories. Follow each project for setup and runtime switching instructions.</p>
-        </div>
-        <div class="repo-grid">
-          <a class="repo" href="https://github.com/Wenz0101/vllm-sd-switching">
-            <span class="repo-tag">BACKEND / 01</span><h3>vLLM SD Switching</h3>
-            <p>vLLM with iteration-level speculative decoding switching support.</p>
-            <span class="text-link">Open repository ↗</span>
+      </div>
+    </section>
+    <section id="results">
+      <div class="container">
+        <h2>End-to-end results</h2>
+        <p class="section-intro">Evaluation across model sizes, GPU configurations, and online serving traces measures both completion time and serving capacity.</p>
+        <article class="result-block">
+          <h3>Average job completion time</h3>
+          <p>JS<sup>2</sup> achieves up to <strong>2.10× speedup</strong> in average job completion time over the best baseline across the configurations shown below.</p>
+          <figure>
+            <a class="figure-link" href="figures/end_to_end_jct.png" data-zoom data-title="End-to-end average job completion time" aria-label="Enlarge average job completion time results">
+              <img src="figures/end_to_end_jct.png" width="8526" height="2835" loading="lazy" alt="Seven average JCT comparisons across Qwen3-14B, Qwen3-32B, and Llama-3.3-70B on RTX 4090 and A100 GPUs with Azure and QwenBailian traces. JS2 speedups range from 1.18 to 2.10 times.">
+            </a>
+            <figcaption>Average JCT across seven serving configurations. Lower is better; red annotations show the speedup of JS<sup>2</sup> over the best baseline.<span class="figure-hint"><a href="figures/end_to_end_jct.pdf" target="_blank" rel="noopener noreferrer">PDF</a></span></figcaption>
+          </figure>
+        </article>
+        <article class="result-block">
+          <h3>Tail latency and throughput</h3>
+          <p>JS<sup>2</sup> maintains comparable throughput while improving P95 job completion time in these A100 configurations.</p>
+          <figure class="metrics-figure">
+            <a class="figure-link" href="figures/other-metrics.png" data-zoom data-title="P95 job completion time and throughput" aria-label="Enlarge tail latency and throughput results">
+              <img src="figures/other-metrics.png" width="2577" height="1503" loading="lazy" alt="P95 JCT and throughput for three A100 configurations. JS2 P95 JCT is 159.3, 177.6, and 176.2 seconds; throughput stays approximately 2.76 to 2.80 jobs per second.">
+            </a>
+            <figcaption>P95 JCT (top, lower is better) and throughput (bottom, higher is better) on Qwen3-14B, Qwen3-32B, and Llama-3.3-70B.<span class="figure-hint"><a href="figures/other-metrics.pdf" target="_blank" rel="noopener noreferrer">PDF</a></span></figcaption>
+          </figure>
+        </article>
+      </div>
+    </section>
+    <section class="tinted" id="ablation">
+      <div class="container">
+        <h2>Ablation study</h2>
+        <p class="section-intro">Both scheduling and SD switching contribute to lower completion time. Combining them produces the largest reduction among the non-oracle variants shown here.</p>
+        <figure class="ablation-figure">
+          <a class="figure-link" href="figures/ablation.png" data-zoom data-title="Ablation of scheduling and speculative decoding" aria-label="Enlarge the ablation study">
+            <img src="figures/ablation.png" width="900" height="388" loading="lazy" alt="Ablation: ThunderAgent baseline 82.5 seconds; adaptive SD 72.0; JS2 SD switching 64.6; JS2 scheduler 55.1; full JS2 44.5; oracle 43.0. Full JS2 reduces average JCT by 46 percent.">
           </a>
-          <a class="repo" href="https://github.com/Wenz0101/sglang-sd-switching">
-            <span class="repo-tag">BACKEND / 02</span><h3>SGLang SD Switching</h3>
-            <p>SGLang with runtime speculative decoding and non-SD switching support.</p>
-            <span class="text-link">Open repository ↗</span>
-          </a>
+          <figcaption>Contribution of SD switching and agent scheduling to average JCT. Lower is better.<span class="figure-hint"><a href="figures/ablation.pdf" target="_blank" rel="noopener noreferrer">PDF</a></span></figcaption>
+        </figure>
+        <p class="finding">The full JS<sup>2</sup> system reduces average JCT by <strong>46.0%</strong> relative to ThunderAgent in this ablation, with a <strong>3.5% gap</strong> to the oracle.</p>
+      </div>
+    </section>
+    <section id="code">
+      <div class="container">
+        <h2>Code and collected traces</h2>
+        <p class="section-intro">The <a href="https://github.com/Wenz0101/JS2">JS2 repository</a> contains the scheduler and our collected agent execution traces. Inference engine integrations are available separately.</p>
+        <div class="resources prose">
+          <article class="resource"><h3>vLLM SD Switching</h3><p>Iteration-level switching between speculative decoding and native non-SD execution in vLLM.</p><a href="https://github.com/Wenz0101/vllm-sd-switching">vLLM repository</a></article>
+          <article class="resource"><h3>SGLang SD Switching</h3><p>Runtime SD switching support for the SGLang inference engine.</p><a href="https://github.com/Wenz0101/sglang-sd-switching">SGLang repository</a></article>
         </div>
-      </section>
+        <div class="prose traces-note">
+          <h3>Agent execution traces</h3>
+          <p>We collected the agent runs in <a href="https://github.com/Wenz0101/JS2/tree/main/traces"><code>traces/</code></a>. Each trajectory records the input and output of every step, preserving how the agent progresses through a task.</p>
+          <h3 style="margin-top: 28px">Run JS2</h3>
+          <p>Launch an SD-capable backend using its repository instructions, then install and start the scheduler:</p>
+          <pre><code>python -m pip install -e ./scheduler
 
-      <section class="section" id="traces">
-        <div class="install">
-          <div><p class="eyebrow">Collected data</p><h2>Agent runs,<br>step by step.</h2></div>
-          <div>
-            <p style="margin:0 0 22px;color:var(--muted);font-size:14px">The <code>traces/</code> directory contains agent execution traces collected by us. Each step records both the input the agent received and the output it produced, making the progression of a run easy to inspect.</p>
-            <div class="feature-grid" style="grid-template-columns:repeat(2,1fr)">
-              <article class="feature" style="min-height:0"><span class="feature-no">EACH STEP / INPUT</span><h3>What went in</h3><p>The input provided to the agent at that step.</p></article>
-              <article class="feature" style="min-height:0"><span class="feature-no">EACH STEP / OUTPUT</span><h3>What came out</h3><p>The corresponding output from the agent.</p></article>
-            </div>
-          </div>
+js2 --backends http://127.0.0.1:8001 \
+  --backend-type vllm --dynamic-sd</code></pre>
         </div>
-      </section>
-
-      <section class="section" id="quickstart">
-        <div class="install">
-          <div><p class="eyebrow">Quick start</p><h2>Run the scheduler.</h2><p>Install the scheduler package, start an SD-capable backend, then point JS2 to its endpoint.</p></div>
-          <pre><span class="comment"># Install JS2</span>
-<span class="cmd">python -m pip install -e ./scheduler</span>
-
-<span class="comment"># Start the proxy with dynamic SD</span>
-<span class="cmd">js2 --backends http://127.0.0.1:8001 \
-  --backend-type vllm --dynamic-sd</span></pre>
-        </div>
-      </section>
-    </main>
-
-    <footer><span>JS2 · Adaptive LLM serving</span><span>Scheduler source on <a href="https://github.com/Wenz0101/JS2">GitHub ↗</a></span></footer>
-  </div>
+      </div>
+    </section>
+    <section id="citation" class="container">
+      <div class="prose">
+        <div class="citation-head"><h2>BibTeX</h2><button class="copy-button" id="copy-citation" type="button">Copy citation</button></div>
+        <pre><code id="bibtex">@misc{wen2026js2,
+  title={JS$^2$: Joint Scheduling and Speculative Decoding
+         for Efficient Agentic LLM Inference},
+  author={Zijian Wen and Liangkun Chen and Jiamin Cao
+          and Ennan Zhai and Songjun Huang and Xu Chen
+          and Xiaoxi Zhang},
+  year={2026},
+  eprint={2611.38629},
+  archivePrefix={arXiv},
+  primaryClass={cs.AI},
+  url={https://arxiv.org/abs/2611.38629v2}
+}</code></pre>
+        <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+  <footer><div class="container"><p>JS<sup>2</sup> · <a href="https://github.com/Wenz0101/JS2">GitHub</a> · <a href="https://arxiv.org/abs/2611.38629v2">arXiv</a></p></div></footer>
+  <dialog id="figure-dialog" aria-labelledby="figure-title">
+    <div class="dialog-head"><p id="figure-title">Figure</p><button class="close-button" id="close-figure" type="button" autofocus>Close</button></div>
+    <div class="zoom-scroll"><img id="zoom-image" alt=""></div>
+    <p class="zoom-help">Press Escape to close. On smaller screens, scroll horizontally to inspect the full figure.</p>
+  </dialog>
+  <script>
+    const dialog = document.getElementById('figure-dialog');
+    const zoomImage = document.getElementById('zoom-image');
+    if (typeof dialog.showModal === 'function') {
+      document.querySelectorAll('[data-zoom]').forEach(link => {
+        link.addEventListener('click', event => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          zoomImage.src = link.href;
+          zoomImage.alt = link.querySelector('img').alt;
+          document.getElementById('figure-title').textContent = link.dataset.title;
+          dialog.showModal();
+          dialog.querySelector('.zoom-scroll').scrollTo(0, 0);
+        });
+      });
+      document.getElementById('close-figure').addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', event => {
+        const bounds = dialog.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+      });
+    }
+    const copyButton = document.getElementById('copy-citation');
+    copyButton.style.display = 'inline-block';
+    copyButton.addEventListener('click', async () => {
+      const citation = document.getElementById('bibtex');
+      const status = document.getElementById('copy-status');
+      try {
+        await navigator.clipboard.writeText(citation.textContent);
+        status.textContent = 'Citation copied.';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(citation);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = 'Citation selected. Press Ctrl+C or Command+C to copy.';
+      }
+    });
+  </script>
 </body>
 </html>
