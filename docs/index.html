@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <meta name="description" content="JS² jointly optimizes agent scheduling and speculative decoding for efficient agentic LLM inference. Explore the system, end-to-end results, and ablation study.">
   <meta property="og:title" content="JS²: Joint Scheduling and Speculative Decoding">
   <meta property="og:description" content="Efficient agentic LLM inference through remaining-step-aware scheduling and load-adaptive speculative decoding.">
@@ -42,6 +45,13 @@
     .button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 40px; padding: 7px 19px; border: 1px solid var(--ink); border-radius: 999px; background: var(--ink); color: #fff; text-decoration: none; font-size: 15px; font-weight: 600; line-height: 1.4; }
     .button:hover { background: #35455d; text-decoration: none; }
     .button svg { width: 18px; height: 18px; fill: currentColor; }
+    .hero-metrics { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 860px; margin: 18px auto 0; border: 1px solid #d7e4f0; border-radius: 10px; background: #f5f9fd; overflow: hidden; }
+    .hero-metric { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 12px 16px; color: var(--body); text-decoration: none; }
+    .hero-metric + .hero-metric { border-left: 1px solid #d7e4f0; }
+    .hero-metric:hover { background: #eaf3fb; text-decoration: none; }
+    .hero-metric strong { color: var(--accent); font-size: 36px; font-weight: 800; line-height: 1.1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+    .metric-label { color: var(--ink); font-size: 15px; font-weight: 650; line-height: 1.4; }
+    .metric-context { color: var(--muted); font-size: 13px; line-height: 1.4; }
     section { padding: 48px 0; }
     h2 { margin: 0 0 24px; color: var(--ink); font-size: clamp(27px, 3vw, 34px); line-height: 1.25; text-align: center; letter-spacing: -.03em; }
     h3 { margin: 0 0 12px; color: var(--ink); font-size: 23px; line-height: 1.4; letter-spacing: -.02em; }
@@ -53,7 +63,7 @@
     .figure-link img { display: block; width: 100%; height: auto; border-radius: 6px; }
     figcaption { max-width: 900px; margin: 17px auto 0; text-align: center; color: var(--muted); font-size: 15px; line-height: 1.65; }
     .overview { padding: 0 0 24px; }
-    .overview figure { margin-top: 0; }
+    .overview figure { max-width: 900px; margin: 0 auto; }
     .ideas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-top: 34px; }
     .idea { padding-top: 18px; border-top: 3px solid #b9d5ec; }
     .idea h3 { font-size: 19px; }
@@ -104,6 +114,10 @@
       .wordmark { font-size: 46px; }
       .authors { gap: 3px 14px; font-size: 16px; margin-top: 12px; }
       .affiliations { font-size: 14px; }
+      .hero-metrics { margin-top: 16px; }
+      .hero-metric { padding: 12px 7px; }
+      .hero-metric strong { font-size: 29px; }
+      .metric-label { font-size: 14px; }
       section { padding: 36px 0; }
       .overview { padding-top: 0; }
       .ideas, .resources { grid-template-columns: 1fr; gap: 20px; }
@@ -113,6 +127,12 @@
       pre { padding: 17px; font-size: 13px; }
       .zoom-scroll img { min-width: 900px; }
       .zoom-help { font-size: 13px; }
+    }
+    @media (max-width: 420px) {
+      .hero-metrics { grid-template-columns: 1fr; }
+      .hero-metric { display: grid; grid-template-columns: 100px 1fr; column-gap: 12px; padding: 10px 16px; text-align: left; }
+      .hero-metric + .hero-metric { border-left: 0; border-top: 1px solid #d7e4f0; }
+      .hero-metric strong { grid-row: span 2; }
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   </style>
@@ -142,6 +162,23 @@
         </a>
         <a class="button" href="https://github.com/Wenz0101/JS2" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .8a11.4 11.4 0 0 0-3.6 22.2c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.3-1.3-1.6-1.3-1.6-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.4-1.3-5.4-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.2-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.7 1.6.3 2.8.2 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.8 5.4-5.4 5.7.4.4.8 1.1.8 2.1v3.2c0 .3.2.7.8.6A11.4 11.4 0 0 0 12 .8z"/></svg>GitHub
+        </a>
+      </div>
+      <div class="hero-metrics" role="group" aria-label="Performance highlights">
+        <a class="hero-metric" href="#results">
+          <strong>2.10×</strong>
+          <span class="metric-label">Average JCT speedup</span>
+          <span class="metric-context">Up to · vs. best baseline</span>
+        </a>
+        <a class="hero-metric" href="#ablation">
+          <strong>46.0%</strong>
+          <span class="metric-label">Lower average JCT</span>
+          <span class="metric-context">Ablation · vs. ThunderAgent</span>
+        </a>
+        <a class="hero-metric" href="#ablation">
+          <strong>3.5%</strong>
+          <span class="metric-label">Gap to oracle</span>
+          <span class="metric-context">Ablation · average JCT</span>
         </a>
       </div>
     </div>
