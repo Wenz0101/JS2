@@ -50,7 +50,6 @@
     .figure-link { display: block; border-radius: 6px; background: #fff; cursor: zoom-in; }
     .figure-link img { display: block; width: 100%; height: auto; border-radius: 6px; }
     figcaption { max-width: 900px; margin: 17px auto 0; text-align: center; color: var(--muted); font-size: 15px; line-height: 1.65; }
-    .figure-hint { display: block; margin-top: 5px; font-size: 14px; }
     .overview { padding: 0 0 24px; }
     .overview figure { margin-top: 0; }
     .ideas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-top: 34px; }
@@ -86,14 +85,13 @@
     .zoom-scroll img { display: block; width: 100%; height: auto; }
     .zoom-help { margin: 10px 0 0; font-size: 14px; }
     body:has(dialog[open]) { overflow: hidden; }
-    /* Keep the complete overview and caption within the desktop viewport. */
+    /* Keep the complete overview within the desktop viewport. */
     @media (min-width: 900px) and (min-height: 600px) {
       .first-screen { height: calc(100vh - 53px); height: calc(100svh - 53px); max-height: 900px; display: grid; grid-template-rows: auto minmax(0, 1fr); }
       .overview { min-height: 0; padding-bottom: 16px; }
-      .overview figure { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+      .overview figure { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr); }
       .overview .figure-link { min-height: 0; }
       .overview .figure-link img { width: 100%; height: 100%; object-fit: contain; }
-      .overview figcaption { margin-top: 8px; }
     }
     @media (max-width: 720px) {
       .container { width: calc(100% - 32px); }
@@ -150,7 +148,6 @@
         <a class="figure-link" href="system-overview.png" data-zoom data-title="System overview of JS²" aria-label="Enlarge the JS2 system overview">
           <img src="system-overview.png" width="1529" height="697" alt="JS2 system: agent tasks feed a remaining-step-aware scheduler; an adaptive controller monitors load and switches the inference engine between SD and non-SD execution.">
         </a>
-        <figcaption>Figure 1: System overview of JS<sup>2</sup>.<span class="figure-hint">Click any figure to enlarge.</span></figcaption>
       </figure>
     </section>
     </div>
@@ -179,7 +176,7 @@
             <a class="figure-link" href="figures/end_to_end_jct.png" data-zoom data-title="End-to-end average job completion time" aria-label="Enlarge average job completion time results">
               <img src="figures/end_to_end_jct.png" width="8526" height="2835" loading="lazy" alt="Seven average JCT comparisons across Qwen3-14B, Qwen3-32B, and Llama-3.3-70B on RTX 4090 and A100 GPUs with Azure and QwenBailian traces. JS2 speedups range from 1.18 to 2.10 times.">
             </a>
-            <figcaption>Average JCT across seven serving configurations. Lower is better; red annotations show the speedup of JS<sup>2</sup> over the best baseline.<span class="figure-hint"><a href="figures/end_to_end_jct.pdf" target="_blank" rel="noopener noreferrer">PDF</a></span></figcaption>
+            <figcaption>Average JCT across seven serving configurations. Lower is better; red annotations show the speedup of JS<sup>2</sup> over the best baseline.</figcaption>
           </figure>
         </article>
         <article class="result-block">
@@ -189,7 +186,7 @@
             <a class="figure-link" href="figures/other-metrics.png" data-zoom data-title="P95 job completion time and throughput" aria-label="Enlarge tail latency and throughput results">
               <img src="figures/other-metrics.png" width="2577" height="1503" loading="lazy" alt="P95 JCT and throughput for three A100 configurations. JS2 P95 JCT is 159.3, 177.6, and 176.2 seconds; throughput stays approximately 2.76 to 2.80 jobs per second.">
             </a>
-            <figcaption>P95 JCT (top, lower is better) and throughput (bottom, higher is better) on Qwen3-14B, Qwen3-32B, and Llama-3.3-70B.<span class="figure-hint"><a href="figures/other-metrics.pdf" target="_blank" rel="noopener noreferrer">PDF</a></span></figcaption>
+            <figcaption>P95 JCT (top, lower is better) and throughput (bottom, higher is better) on Qwen3-14B, Qwen3-32B, and Llama-3.3-70B.</figcaption>
           </figure>
         </article>
       </div>
@@ -202,7 +199,7 @@
           <a class="figure-link" href="figures/ablation.png" data-zoom data-title="Ablation of scheduling and speculative decoding" aria-label="Enlarge the ablation study">
             <img src="figures/ablation.png" width="900" height="388" loading="lazy" alt="Ablation: ThunderAgent baseline 82.5 seconds; adaptive SD 72.0; JS2 SD switching 64.6; JS2 scheduler 55.1; full JS2 44.5; oracle 43.0. Full JS2 reduces average JCT by 46 percent.">
           </a>
-          <figcaption>Contribution of SD switching and agent scheduling to average JCT. Lower is better.<span class="figure-hint"><a href="figures/ablation.pdf" target="_blank" rel="noopener noreferrer">PDF</a></span></figcaption>
+          <figcaption>Contribution of SD switching and agent scheduling to average JCT. Lower is better.</figcaption>
         </figure>
         <p class="finding">The full JS<sup>2</sup> system reduces average JCT by <strong>46.0%</strong> relative to ThunderAgent in this ablation, with a <strong>3.5% gap</strong> to the oracle.</p>
       </div>
@@ -218,12 +215,6 @@
         <div class="prose traces-note">
           <h3>Agent execution traces</h3>
           <p>We collected the agent runs in <a href="https://github.com/Wenz0101/JS2/tree/main/traces"><code>traces/</code></a>. Each trajectory records the input and output of every step, preserving how the agent progresses through a task.</p>
-          <h3 style="margin-top: 28px">Run JS2</h3>
-          <p>Launch an SD-capable backend using its repository instructions, then install and start the scheduler:</p>
-          <pre><code>python -m pip install -e ./scheduler
-
-js2 --backends http://127.0.0.1:8001 \
-  --backend-type vllm --dynamic-sd</code></pre>
         </div>
       </div>
     </section>
