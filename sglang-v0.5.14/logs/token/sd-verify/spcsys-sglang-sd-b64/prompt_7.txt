@@ -1,4 +1,0 @@
-sample_index: 7
-task_id: 20
-
-Write a function to check if the given number is woodball or not.

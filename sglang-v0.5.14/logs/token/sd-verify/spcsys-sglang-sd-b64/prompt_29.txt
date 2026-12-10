@@ -1,4 +1,0 @@
-sample_index: 29
-task_id: 82
-
-Write a function to find the volume of a sphere.

@@ -1,4 +1,0 @@
-sample_index: 11
-task_id: 59
-
-Write a function to find the nth octagonal number.

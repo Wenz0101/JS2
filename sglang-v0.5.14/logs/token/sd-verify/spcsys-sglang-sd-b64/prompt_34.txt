@@ -1,4 +1,0 @@
-sample_index: 34
-task_id: 87
-
-Write a function to merge three dictionaries into a single dictionary.
